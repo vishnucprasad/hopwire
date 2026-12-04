@@ -3,6 +3,7 @@
 abstract final class AppConfig {
   static const appName = 'Hopwire';
   static const tagline = 'Mock it. Run it. Ship it.';
+  static const version = '1.0';
 
   static const defaultHost = '127.0.0.1';
   static const defaultPort = 8080;

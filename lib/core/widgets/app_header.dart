@@ -3,12 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hopwire/app/config/app_config.dart';
 import 'package:hopwire/app/router/app_destination.dart';
+import 'package:hopwire/app/theme/app_component_themes.dart';
 import 'package:hopwire/app/theme/app_tokens.dart';
 import 'package:hopwire/app/theme/app_typography.dart';
 import 'package:hopwire/app/theme/hopwire_theme_extension.dart';
 import 'package:hopwire/features/server/presentation/server_runtime_provider.dart';
 
-/// 48px header: breadcrumb on the left, local server status on the right.
+/// 48px header: "workspace / view" breadcrumb on the left; local server
+/// status pill and Start/Stop button on the right.
 class AppHeader extends StatelessWidget {
   const AppHeader({super.key, required this.destination});
 
@@ -18,36 +20,35 @@ class AppHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final h = context.hopwire;
     final tt = Theme.of(context).textTheme;
+    final muted = tt.bodySmall?.copyWith(color: h.onSurfaceMuted);
 
     return Container(
       height: AppLayout.headerHeight,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s16),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s24),
       decoration: BoxDecoration(
         color: h.sidebar,
         border: Border(bottom: BorderSide(color: h.border)),
       ),
       child: Row(
         children: [
-          Text(
-            AppConfig.defaultWorkspaceName,
-            style: tt.bodyMedium?.copyWith(color: h.onSurfaceMuted),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s4),
-            child: Icon(Icons.chevron_right, size: 16, color: h.onSurfaceMuted),
-          ),
+          Text(AppConfig.defaultWorkspaceName, style: muted),
+          const SizedBox(width: AppSpacing.s8),
+          Text('/', style: muted),
+          const SizedBox(width: AppSpacing.s8),
           Text(destination.label, style: tt.titleSmall),
           const Spacer(),
-          // Contextual per-screen action goes here in later phases.
-          const ServerStatusChip(),
+          const ServerStatusPill(),
+          const SizedBox(width: AppSpacing.s12),
+          const ServerToggleButton(),
         ],
       ),
     );
   }
 }
 
-class ServerStatusChip extends ConsumerWidget {
-  const ServerStatusChip({super.key});
+/// `● Running  http://127.0.0.1:8080  ⧉`
+class ServerStatusPill extends ConsumerWidget {
+  const ServerStatusPill({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -61,13 +62,14 @@ class ServerStatusChip extends ConsumerWidget {
       ServerStatus.error => h.danger,
       ServerStatus.stopped => h.onSurfaceMuted,
     };
-    final isRunning = status == ServerStatus.running;
 
     return Container(
-      height: 28,
-      padding: const EdgeInsets.only(left: AppSpacing.s12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s12,
+        vertical: AppSpacing.s4,
+      ),
       decoration: BoxDecoration(
-        color: h.input,
+        color: h.elevated,
         borderRadius: AppRadius.rBase,
         border: Border.all(color: h.border),
       ),
@@ -88,38 +90,60 @@ class ServerStatusChip extends ConsumerWidget {
                 ?.copyWith(color: color),
           ),
           const SizedBox(width: AppSpacing.s8),
-          Container(width: 1, height: 14, color: h.border),
-          const SizedBox(width: AppSpacing.s4),
+          Text(
+            baseUrl,
+            style: AppTypography.monoSm
+                .copyWith(color: Theme.of(context).colorScheme.onSurface),
+          ),
+          const SizedBox(width: AppSpacing.s8),
           Tooltip(
             message: 'Copy Base URL',
             child: InkWell(
               borderRadius: AppRadius.rSm,
               onTap: () => Clipboard.setData(ClipboardData(text: baseUrl)),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.s4,
-                  vertical: AppSpacing.s4,
-                ),
-                child: Text(
-                  baseUrl,
-                  style:
-                      AppTypography.monoSm.copyWith(color: h.onSurfaceMuted),
+                padding: const EdgeInsets.all(2),
+                child: Icon(
+                  Icons.content_copy,
+                  size: 14,
+                  color: h.onSurfaceMuted,
                 ),
               ),
             ),
           ),
-          IconButton(
-            tooltip: isRunning ? 'Stop Server' : 'Start Server',
-            onPressed: status == ServerStatus.starting
-                ? null
-                : () => ref.read(serverRuntimeProvider.notifier).toggle(),
-            icon: Icon(
-              isRunning ? Icons.stop_rounded : Icons.play_arrow_rounded,
-              size: 18,
-            ),
-          ),
         ],
       ),
+    );
+  }
+}
+
+/// Running → red-text "Stop Server"; otherwise → primary "Start Server".
+class ServerToggleButton extends ConsumerWidget {
+  const ServerToggleButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final cs = Theme.of(context).colorScheme;
+    final h = context.hopwire;
+    final status = ref.watch(serverRuntimeProvider);
+    final isRunning = status == ServerStatus.running;
+    final label = Theme.of(context).textTheme.labelSmall;
+
+    void toggle() => ref.read(serverRuntimeProvider.notifier).toggle();
+    final onPressed = status == ServerStatus.starting ? null : toggle;
+
+    if (isRunning) {
+      return OutlinedButton.icon(
+        onPressed: onPressed,
+        style: AppComponentThemes.dangerOutlined(cs, h),
+        icon: const Icon(Icons.stop, size: 14),
+        label: Text('Stop Server', style: label),
+      );
+    }
+    return FilledButton.icon(
+      onPressed: onPressed,
+      icon: const Icon(Icons.play_arrow, size: 14),
+      label: Text('Start Server', style: label),
     );
   }
 }

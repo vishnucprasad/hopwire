@@ -15,12 +15,7 @@ enum AppDestination {
     icon: Icons.alt_route,
     description: 'Create and configure mock REST endpoints.',
   ),
-  scenarios(
-    label: 'Scenarios',
-    path: '/scenarios',
-    icon: Icons.layers_outlined,
-    description: 'Alternative responses for each endpoint.',
-  ),
+  // Scenarios is a tab inside the Endpoints editor, not a top-level screen.
   runner(
     label: 'Request Runner',
     path: '/runner',
