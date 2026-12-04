@@ -4,12 +4,13 @@ import 'app_tokens.dart';
 import 'app_typography.dart';
 import 'hopwire_theme_extension.dart';
 
-// Per-component Material themes: compact, 1px borders, no shadows except on
-// floating surfaces (menus, tooltips, dialogs).
-// Tip: tabs are 46px tall by default. For the compact look use
-// Tab(height: 36, text: '...')
+/// Per-component Material themes: compact, 1px borders, no shadows except on
+/// floating surfaces (menus, tooltips, dialogs).
+///
+/// Tip: tabs are 46px tall by default. For the compact look use
+/// `Tab(height: 36, text: '...')`.
 abstract final class AppComponentThemes {
-  // Shared helpers
+  // ── Shared helpers ─────────────────────────────────────────────────
 
   static const _controlShape = RoundedRectangleBorder(
     borderRadius: AppRadius.rBase,
@@ -51,51 +52,63 @@ abstract final class AppComponentThemes {
   }
 
   static OutlineInputBorder _outline(Color color) => OutlineInputBorder(
-    borderRadius: AppRadius.rBase,
-    borderSide: BorderSide(color: color),
-  );
+        borderRadius: AppRadius.rBase,
+        borderSide: BorderSide(color: color),
+      );
 
-  // Buttons
+  // ── Buttons ────────────────────────────────────────────────────────
 
   static FilledButtonThemeData filledButton(ColorScheme cs) {
     return FilledButtonThemeData(
       style: _baseButton().copyWith(
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.disabled)
-              ? cs.onSurface.withValues(alpha: 0.12)
-              : cs.primary,
-        ),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.disabled)
-              ? cs.onSurface.withValues(alpha: 0.38)
-              : cs.onPrimary,
-        ),
+        backgroundColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.disabled)
+                ? cs.onSurface.withValues(alpha: 0.12)
+                : cs.primary),
+        foregroundColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.disabled)
+                ? cs.onSurface.withValues(alpha: 0.38)
+                : cs.onPrimary),
         overlayColor: _hoverOverlay(cs.onPrimary),
       ),
     );
   }
 
   static OutlinedButtonThemeData outlinedButton(
-    ColorScheme cs,
-    HopwireThemeExtension h,
-  ) {
+      ColorScheme cs, HopwireThemeExtension h) {
     return OutlinedButtonThemeData(
       style: _baseButton().copyWith(
-        backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.disabled)
-              ? cs.onSurface.withValues(alpha: 0.38)
-              : cs.onSurface,
-        ),
-        side: WidgetStateProperty.resolveWith(
-          (s) => BorderSide(
-            color: s.contains(WidgetState.focused)
-                ? cs.primary
-                : h.borderStrong,
-          ),
-        ),
-        overlayColor: _hoverOverlay(cs.onSurface),
+        // Secondary buttons in the design: elevated fill + 1px border that
+        // strengthens on hover (no overlay tint).
+        backgroundColor: WidgetStatePropertyAll(h.elevated),
+        foregroundColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.disabled)
+                ? cs.onSurface.withValues(alpha: 0.38)
+                : cs.onSurface),
+        side: WidgetStateProperty.resolveWith((s) {
+          if (s.contains(WidgetState.focused)) {
+            return BorderSide(color: cs.primary);
+          }
+          if (s.contains(WidgetState.hovered)) {
+            return BorderSide(color: h.borderStrong);
+          }
+          return BorderSide(color: h.border);
+        }),
+        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
+    );
+  }
+
+  /// Destructive secondary button (e.g. "Stop Server"): error text, border
+  /// turns error-colored on hover.
+  static ButtonStyle dangerOutlined(ColorScheme cs, HopwireThemeExtension h) {
+    return _baseButton().copyWith(
+      backgroundColor: WidgetStatePropertyAll(h.elevated),
+      foregroundColor: WidgetStatePropertyAll(cs.error),
+      side: WidgetStateProperty.resolveWith((s) => BorderSide(
+            color: s.contains(WidgetState.hovered) ? cs.error : h.border,
+          )),
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
     );
   }
 
@@ -103,20 +116,17 @@ abstract final class AppComponentThemes {
     return TextButtonThemeData(
       style: _baseButton().copyWith(
         backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.disabled)
-              ? cs.onSurface.withValues(alpha: 0.38)
-              : cs.primary,
-        ),
+        foregroundColor: WidgetStateProperty.resolveWith((s) =>
+            s.contains(WidgetState.disabled)
+                ? cs.onSurface.withValues(alpha: 0.38)
+                : cs.primary),
         overlayColor: _hoverOverlay(cs.primary),
       ),
     );
   }
 
   static IconButtonThemeData iconButton(
-    ColorScheme cs,
-    HopwireThemeExtension h,
-  ) {
+      ColorScheme cs, HopwireThemeExtension h) {
     return IconButtonThemeData(
       style: ButtonStyle(
         minimumSize: const WidgetStatePropertyAll(
@@ -144,12 +154,10 @@ abstract final class AppComponentThemes {
     );
   }
 
-  // Inputs
+  // ── Inputs ─────────────────────────────────────────────────────────
 
   static InputDecorationTheme inputDecoration(
-    ColorScheme cs,
-    HopwireThemeExtension h,
-  ) {
+      ColorScheme cs, HopwireThemeExtension h) {
     return InputDecorationTheme(
       isDense: true,
       filled: true,
@@ -188,18 +196,14 @@ abstract final class AppComponentThemes {
     return SwitchThemeData(
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-      thumbColor: WidgetStateProperty.resolveWith(
-        (s) =>
-            s.contains(WidgetState.selected) ? cs.onPrimary : h.onSurfaceMuted,
-      ),
+      thumbColor: WidgetStateProperty.resolveWith((s) =>
+          s.contains(WidgetState.selected) ? cs.onPrimary : h.onSurfaceMuted),
       trackColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected) ? cs.primary : h.input,
-      ),
-      trackOutlineColor: WidgetStateProperty.resolveWith(
-        (s) => s.contains(WidgetState.selected)
-            ? Colors.transparent
-            : h.borderStrong,
-      ),
+          (s) => s.contains(WidgetState.selected) ? cs.primary : h.input),
+      trackOutlineColor: WidgetStateProperty.resolveWith((s) =>
+          s.contains(WidgetState.selected)
+              ? Colors.transparent
+              : h.borderStrong),
       trackOutlineWidth: const WidgetStatePropertyAll(1),
     );
   }
@@ -213,14 +217,12 @@ abstract final class AppComponentThemes {
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.rSm),
       side: BorderSide(color: h.borderStrong, width: 1.5),
       checkColor: WidgetStatePropertyAll(cs.onPrimary),
-      fillColor: WidgetStateProperty.resolveWith(
-        (s) =>
-            s.contains(WidgetState.selected) ? cs.primary : Colors.transparent,
-      ),
+      fillColor: WidgetStateProperty.resolveWith((s) =>
+          s.contains(WidgetState.selected) ? cs.primary : Colors.transparent),
     );
   }
 
-  // Navigation / structure
+  // ── Navigation / structure ─────────────────────────────────────────
 
   static TabBarThemeData tabBar(ColorScheme cs, HopwireThemeExtension h) {
     return TabBarThemeData(
@@ -261,13 +263,15 @@ abstract final class AppComponentThemes {
   static DividerThemeData divider(HopwireThemeExtension h) =>
       DividerThemeData(color: h.border, thickness: 1, space: 1);
 
-  // Surfaces
+  // ── Surfaces ───────────────────────────────────────────────────────
 
   static CardThemeData card(HopwireThemeExtension h) {
     return CardThemeData(
       elevation: 0,
       margin: EdgeInsets.zero,
-      color: h.elevated,
+      // Mockups: panels sit on the sidebar tone; `elevated` is reserved for
+      // table headers, hover rows and secondary controls.
+      color: h.sidebar,
       surfaceTintColor: Colors.transparent,
       shadowColor: Colors.transparent,
       clipBehavior: Clip.antiAlias,
@@ -313,16 +317,13 @@ abstract final class AppComponentThemes {
         backgroundColor: WidgetStatePropertyAll(h.elevated),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         elevation: const WidgetStatePropertyAll(4),
-        shadowColor: WidgetStatePropertyAll(
-          Colors.black.withValues(alpha: 0.35),
-        ),
+        shadowColor:
+            WidgetStatePropertyAll(Colors.black.withValues(alpha: 0.35)),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(AppSpacing.s4)),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: AppRadius.rMd,
-            side: BorderSide(color: h.borderStrong),
-          ),
-        ),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+          borderRadius: AppRadius.rMd,
+          side: BorderSide(color: h.borderStrong),
+        )),
       ),
     );
   }
@@ -372,7 +373,7 @@ abstract final class AppComponentThemes {
     );
   }
 
-  // Data
+  // ── Data ───────────────────────────────────────────────────────────
 
   static DataTableThemeData dataTable(ColorScheme cs, HopwireThemeExtension h) {
     return DataTableThemeData(
@@ -383,7 +384,8 @@ abstract final class AppComponentThemes {
       columnSpacing: AppSpacing.s24,
       dividerThickness: 1,
       headingRowColor: WidgetStatePropertyAll(h.sidebar),
-      headingTextStyle: AppTypography.labelSm.copyWith(color: h.onSurfaceMuted),
+      headingTextStyle:
+          AppTypography.labelSm.copyWith(color: h.onSurfaceMuted),
       dataTextStyle: AppTypography.bodyMd.copyWith(color: cs.onSurface),
       dataRowColor: WidgetStateProperty.resolveWith((s) {
         if (s.contains(WidgetState.selected)) {
@@ -400,17 +402,13 @@ abstract final class AppComponentThemes {
       thickness: const WidgetStatePropertyAll(6),
       radius: const Radius.circular(3),
       crossAxisMargin: 2,
-      thumbColor: WidgetStateProperty.resolveWith(
-        (s) =>
-            s.contains(WidgetState.hovered) ? h.onSurfaceMuted : h.borderStrong,
-      ),
+      thumbColor: WidgetStateProperty.resolveWith((s) =>
+          s.contains(WidgetState.hovered) ? h.onSurfaceMuted : h.borderStrong),
     );
   }
 
   static ProgressIndicatorThemeData progress(
-    ColorScheme cs,
-    HopwireThemeExtension h,
-  ) {
+      ColorScheme cs, HopwireThemeExtension h) {
     return ProgressIndicatorThemeData(
       color: cs.primary,
       linearTrackColor: h.input,
