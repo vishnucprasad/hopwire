@@ -9,10 +9,13 @@ import 'package:hopwire/core/database/enums.dart';
 //              └─< RequestHistoryEntry
 //   AppSetting (key/value)
 //
+// Generated row classes are named `*Row` so the domain layer can own the
+// plain names (`Workspace`, `Endpoint`, ...).
+//
 // JSON request/response bodies are stored as TEXT: they stay flexible, while
 // everything we filter or sort on is a real column.
 
-@DataClassName('Workspace')
+@DataClassName('WorkspaceRow')
 class Workspaces extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 80)();
@@ -20,7 +23,7 @@ class Workspaces extends Table {
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-@DataClassName('Endpoint')
+@DataClassName('EndpointRow')
 class Endpoints extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get workspaceId =>
@@ -45,14 +48,14 @@ class Endpoints extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 
-  // A route is unique per workspace: one `GET /api/products`.
+  /// A route is unique per workspace: one `GET /api/products`.
   @override
   List<Set<Column>> get uniqueKeys => [
-    {workspaceId, method, path},
-  ];
+        {workspaceId, method, path},
+      ];
 }
 
-@DataClassName('EndpointKeyValue')
+@DataClassName('EndpointKeyValueRow')
 class EndpointKeyValues extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get endpointId =>
@@ -66,7 +69,7 @@ class EndpointKeyValues extends Table {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
-@DataClassName('Scenario')
+@DataClassName('ScenarioRow')
 class Scenarios extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get endpointId =>
@@ -77,8 +80,8 @@ class Scenarios extends Table {
   IntColumn get delayMs => integer().withDefault(const Constant(0))();
   TextColumn get responseBody => text().withDefault(const Constant('{}'))();
 
-  // At most one scenario per endpoint is active (enforced in the
-  // repository, not in SQL).
+  /// At most one scenario per endpoint is active (enforced in the
+  /// repository, not in SQL).
   BoolColumn get isActive => boolean().withDefault(const Constant(false))();
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 
@@ -86,22 +89,18 @@ class Scenarios extends Table {
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-@DataClassName('RequestHistoryEntry')
+@DataClassName('RequestHistoryRow')
 @TableIndex(name: 'request_history_timestamp', columns: {#timestamp})
 class RequestHistoryEntries extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   // Deleting a workspace/endpoint keeps the log (links become null).
-  IntColumn get workspaceId => integer().nullable().references(
-    Workspaces,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
-  IntColumn get endpointId => integer().nullable().references(
-    Endpoints,
-    #id,
-    onDelete: KeyAction.setNull,
-  )();
+  IntColumn get workspaceId => integer()
+      .nullable()
+      .references(Workspaces, #id, onDelete: KeyAction.setNull)();
+  IntColumn get endpointId => integer()
+      .nullable()
+      .references(Endpoints, #id, onDelete: KeyAction.setNull)();
 
   TextColumn get source => textEnum<RequestSource>()();
 
@@ -121,13 +120,13 @@ class RequestHistoryEntries extends Table {
   IntColumn get durationMs => integer()();
   IntColumn get responseSizeBytes => integer().withDefault(const Constant(0))();
 
-  // Stored with second precision; order by `id` for strict ordering.
+  /// Stored with second precision; order by `id` for strict ordering.
   DateTimeColumn get timestamp => dateTime().withDefault(currentDateAndTime)();
 }
 
-// Simple key/value store for preferences (theme, host, port, editor
-// font size, indent size...).
-@DataClassName('AppSetting')
+/// Simple key/value store for preferences (theme, host, port, editor
+/// font size, indent size...).
+@DataClassName('AppSettingRow')
 class AppSettings extends Table {
   TextColumn get key => text()();
   TextColumn get value => text()();
