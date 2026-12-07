@@ -1,0 +1,64 @@
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:hopwire/app/config/app_config.dart';
+import 'package:hopwire/core/database/enums.dart';
+import 'package:hopwire/core/database/tables.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+part 'app_database.g.dart';
+
+@DriftDatabase(
+  tables: [
+    Workspaces,
+    Endpoints,
+    EndpointKeyValues,
+    Scenarios,
+    RequestHistoryEntries,
+    AppSettings,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  // Use for tests with an in-memory executor:
+  // `AppDatabase(NativeDatabase.memory())`.
+  AppDatabase(super.executor);
+
+  // Opens the on-disk database in the OS application-support directory
+  // (e.g. `~/.local/share/<app>/hopwire.sqlite` on Linux).
+  factory AppDatabase.open() {
+    return AppDatabase(
+      driftDatabase(
+        name: 'hopwire',
+        native: DriftNativeOptions(
+          databasePath: () async {
+            final dir = await getApplicationSupportDirectory();
+            return p.join(dir.path, 'hopwire.sqlite');
+          },
+        ),
+      ),
+    );
+  }
+
+  // Bump when the schema changes and add a step to [onUpgrade].
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      // First run: the app always needs one workspace to work in.
+      await into(workspaces).insert(
+        WorkspacesCompanion.insert(name: AppConfig.defaultWorkspaceName),
+      );
+    },
+    onUpgrade: (m, from, to) async {
+      // Add one `if (from < N) { ... }` block per schema version.
+    },
+    beforeOpen: (details) async {
+      // SQLite ignores foreign keys (and ON DELETE CASCADE) unless this
+      // is enabled on every connection.
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+}

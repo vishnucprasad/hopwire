@@ -1,25 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:hopwire/app/config/app_config.dart';
 import 'package:hopwire/app/router/app_destination.dart';
 import 'package:hopwire/app/theme/app_component_themes.dart';
 import 'package:hopwire/app/theme/app_tokens.dart';
 import 'package:hopwire/app/theme/app_typography.dart';
 import 'package:hopwire/app/theme/hopwire_theme_extension.dart';
 import 'package:hopwire/features/server/presentation/server_runtime_provider.dart';
+import 'package:hopwire/features/workspaces/presentation/workspace_providers.dart';
 
 /// 48px header: "workspace / view" breadcrumb on the left; local server
 /// status pill and Start/Stop button on the right.
-class AppHeader extends StatelessWidget {
+class AppHeader extends ConsumerWidget {
   const AppHeader({super.key, required this.destination});
 
   final AppDestination destination;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final h = context.hopwire;
     final tt = Theme.of(context).textTheme;
+    final workspaceName = switch (ref.watch(currentWorkspaceProvider)) {
+      AsyncData(:final value) => value.name,
+      _ => '',
+    };
     final muted = tt.bodySmall?.copyWith(color: h.onSurfaceMuted);
 
     return Container(
@@ -31,7 +35,7 @@ class AppHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Text(AppConfig.defaultWorkspaceName, style: muted),
+          Text(workspaceName, style: muted),
           const SizedBox(width: AppSpacing.s8),
           Text('/', style: muted),
           const SizedBox(width: AppSpacing.s8),
