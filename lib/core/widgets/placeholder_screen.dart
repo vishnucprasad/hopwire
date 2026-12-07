@@ -1,9 +1,10 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hopwire/app/router/app_destination.dart';
 import 'package:hopwire/app/theme/app_tokens.dart';
 import 'package:hopwire/app/theme/hopwire_theme_extension.dart';
 
-/// Stand-in for screens that haven't been built yet.
 class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen({super.key, required this.destination});
 
@@ -29,6 +30,13 @@ class PlaceholderScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: tt.bodyMedium?.copyWith(color: h.onSurfaceMuted),
             ),
+            if (kDebugMode && destination == AppDestination.overview) ...[
+              const SizedBox(height: AppSpacing.s16),
+              OutlinedButton(
+                onPressed: () => context.go('/gallery'),
+                child: const Text('Open component gallery'),
+              ),
+            ],
           ],
         ),
       ),
