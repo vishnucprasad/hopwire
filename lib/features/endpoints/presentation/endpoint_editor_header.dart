@@ -64,7 +64,8 @@ class _EndpointEditorHeaderState extends ConsumerState<EndpointEditorHeader> {
     final draft = state.draft;
 
     final pathError = EndpointRules.validatePath(draft.path);
-    final canSave = state.isDirty && !state.saving && pathError == null;
+    final canSave =
+        state.isDirty && !state.saving && state.validationError == null;
     final errorText = pathError ?? state.error;
 
     return Container(

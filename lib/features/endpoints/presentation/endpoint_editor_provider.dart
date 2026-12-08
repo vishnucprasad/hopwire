@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint.dart';
+import 'package:hopwire/features/endpoints/domain/endpoint_rules.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -28,6 +29,14 @@ class EndpointEditorState {
 
   bool get isDirty => draft != saved;
 
+  /// First rule the draft breaks (path, status, delay, content type), or
+  /// null if it can be saved. Same rules the repository enforces.
+  String? get validationError =>
+      EndpointRules.validatePath(draft.path) ??
+      EndpointRules.validateStatusCode(draft.statusCode) ??
+      EndpointRules.validateDelay(draft.delayMs) ??
+      (draft.contentType.trim().isEmpty ? 'Enter a content type.' : null);
+
   EndpointEditorState copyWith({
     Endpoint? saved,
     Endpoint? draft,
@@ -50,25 +59,6 @@ class EndpointEditorState {
 class EndpointEditor extends _$EndpointEditor {
   @override
   Future<EndpointEditorState> build(int endpointId) async {
-    // Registered before the first await. Keeps `enabled` correct when it is
-    // toggled from the list's context menu while this editor is open.
-    ref.listen(endpointSummariesProvider, (_, next) {
-      final current = _current;
-      if (current == null) return;
-      final summary = switch (next) {
-        AsyncData(:final value) =>
-          value.where((e) => e.id == endpointId).firstOrNull,
-        _ => null,
-      };
-      if (summary == null || summary.enabled == current.saved.enabled) return;
-      state = AsyncData(
-        current.copyWith(
-          saved: current.saved.copyWith(enabled: summary.enabled),
-          draft: current.draft.copyWith(enabled: summary.enabled),
-        ),
-      );
-    });
-
     final endpoint =
         await ref.read(endpointRepositoryProvider).getById(endpointId);
     if (endpoint == null) {
@@ -113,7 +103,9 @@ class EndpointEditor extends _$EndpointEditor {
     }
   }
 
-  /// Applied immediately (not part of the draft), like the list's toggle.
+  /// Applied immediately (not part of the draft). The list's Enable/Disable
+  /// menu item goes through here too, so there is a single code path and
+  /// an open editor always shows the right value.
   Future<void> setEnabled(bool enabled) async {
     await ref.read(endpointRepositoryProvider).setEnabled(endpointId, enabled);
     final s = _current;

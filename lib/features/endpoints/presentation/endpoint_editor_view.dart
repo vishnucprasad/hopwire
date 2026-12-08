@@ -5,6 +5,7 @@ import 'package:hopwire/app/theme/app_tokens.dart';
 import 'package:hopwire/app/theme/hopwire_theme_extension.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_header.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_provider.dart';
+import 'package:hopwire/features/endpoints/presentation/response_tab.dart';
 import 'package:hopwire/shared/widgets/app_tab_bar.dart';
 
 /// The editor for one endpoint: header, Response / Request / Scenarios tabs
@@ -44,8 +45,8 @@ class _EndpointEditorViewState extends ConsumerState<EndpointEditorView> {
           ),
           Expanded(
             child: switch (_tab) {
-              0 => const _ComingSoon('Response settings arrive in the next step.'),
-              1 => const _ComingSoon('Request settings arrive after that.'),
+              0 => ResponseTab(editor: widget.editor),
+              1 => const _ComingSoon('Request settings arrive in the next step.'),
               _ => const _ComingSoon('Scenarios arrive in Phase 4.'),
             },
           ),

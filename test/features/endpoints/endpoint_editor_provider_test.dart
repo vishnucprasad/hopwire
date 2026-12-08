@@ -140,20 +140,4 @@ void main() {
     expect((await container.read(endpointRepositoryProvider).getById(ep.id))!.enabled,
         isFalse);
   });
-
-  test('picks up an enable/disable done elsewhere, such as the list menu',
-      () async {
-    final ep = await createEndpoint();
-    final (_, state) = await open(ep.id);
-
-    await container.read(endpointRepositoryProvider).setEnabled(ep.id, false);
-    // Let the summaries stream deliver the change.
-    for (var i = 0; i < 20 && state().saved.enabled; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
-
-    expect(state().saved.enabled, isFalse);
-    expect(state().draft.enabled, isFalse);
-    expect(state().isDirty, isFalse);
-  });
 }

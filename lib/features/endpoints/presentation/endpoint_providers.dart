@@ -12,10 +12,13 @@ EndpointRepository endpointRepository(Ref ref) {
   return DriftEndpointRepository(ref.watch(appDatabaseProvider));
 }
 
-// Endpoints of the current workspace, live. Switching workspace switches
-// the list automatically.
+/// Endpoints of the current workspace, live. Switching workspace switches
+/// the list automatically.
 @riverpod
 Stream<List<EndpointSummary>> endpointSummaries(Ref ref) async* {
   final workspace = await ref.watch(currentWorkspaceProvider.future);
+  // The current workspace can change (or this provider be disposed) while we
+  // waited; the old build must not touch `ref` any more.
+  if (!ref.mounted) return;
   yield* ref.watch(endpointRepositoryProvider).watchSummaries(workspace.id);
 }

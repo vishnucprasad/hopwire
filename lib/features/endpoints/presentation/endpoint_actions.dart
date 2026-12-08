@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_dialogs.dart';
+import 'package:hopwire/features/endpoints/presentation/endpoint_editor_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_list_providers.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_providers.dart';
 import 'package:hopwire/features/workspaces/presentation/workspace_providers.dart';
@@ -55,10 +56,16 @@ abstract final class EndpointActions {
   static Future<void> toggleEnabled(
     WidgetRef ref,
     EndpointSummary endpoint,
-  ) {
-    return ref
-        .read(endpointRepositoryProvider)
-        .setEnabled(endpoint.id, !endpoint.enabled);
+  ) async {
+    final editor = endpointEditorProvider(endpoint.id);
+    try {
+      // Make sure the editor has loaded first, so it can't read the old
+      // value after we have written the new one.
+      await ref.read(editor.future);
+      await ref.read(editor.notifier).setEnabled(!endpoint.enabled);
+    } on EndpointException {
+      // The endpoint was deleted meanwhile; the list is about to refresh.
+    }
   }
 
   static Future<void> delete(
