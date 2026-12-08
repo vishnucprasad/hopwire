@@ -70,6 +70,7 @@ class KeyValueTable extends StatelessWidget {
     this.showCount = false,
     this.readOnly = false,
     this.emptyMessage = 'Nothing configured yet.',
+    this.valueColor,
   });
 
   final List<KeyValueRow> rows;
@@ -87,6 +88,9 @@ class KeyValueTable extends StatelessWidget {
   final bool showCount;
   final bool readOnly;
   final String emptyMessage;
+
+  /// Color for the value column (the mockups show example values in teal).
+  final Color? valueColor;
 
   static const double _sideColumn = 40;
 
@@ -231,6 +235,7 @@ class KeyValueTable extends StatelessWidget {
       required String hint,
       required ValueChanged<String> onChanged,
       required int flex,
+      TextStyle? textStyle,
     }) {
       return Expanded(
         flex: flex,
@@ -242,7 +247,7 @@ class KeyValueTable extends StatelessWidget {
           child: TextFormField(
             initialValue: initial,
             readOnly: readOnly,
-            style: style,
+            style: textStyle ?? style,
             onChanged: onChanged,
             decoration: bareInputDecoration(
               hintText: hint,
@@ -282,6 +287,13 @@ class KeyValueTable extends StatelessWidget {
             initial: row.value,
             hint: valueLabel.toLowerCase(),
             flex: 4,
+            textStyle: valueColor == null
+                ? null
+                : style.copyWith(
+                    color: row.enabled
+                        ? valueColor
+                        : valueColor!.withValues(alpha: 0.45),
+                  ),
             onChanged: (v) => _update(index, row.copyWith(value: v)),
           ),
           if (showDescription)

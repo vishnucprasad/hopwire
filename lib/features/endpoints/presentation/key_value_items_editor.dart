@@ -47,6 +47,7 @@ class KeyValueItemsEditor extends StatefulWidget {
     this.showDescription = false,
     this.showCount = false,
     this.emptyMessage = 'Nothing configured yet.',
+    this.valueColor,
   });
 
   final List<KeyValueItem> items;
@@ -58,6 +59,7 @@ class KeyValueItemsEditor extends StatefulWidget {
   final bool showDescription;
   final bool showCount;
   final String emptyMessage;
+  final Color? valueColor;
 
   @override
   State<KeyValueItemsEditor> createState() => _KeyValueItemsEditorState();
@@ -84,6 +86,7 @@ class _KeyValueItemsEditorState extends State<KeyValueItemsEditor> {
       showDescription: widget.showDescription,
       showCount: widget.showCount,
       emptyMessage: widget.emptyMessage,
+      valueColor: widget.valueColor,
       rows: _rows,
       onChanged: (rows) {
         setState(() => _rows = rows);
