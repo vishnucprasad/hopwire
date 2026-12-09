@@ -35,6 +35,7 @@ class EndpointEditorState {
       EndpointRules.validatePath(draft.path) ??
       EndpointRules.validateStatusCode(draft.statusCode) ??
       EndpointRules.validateDelay(draft.delayMs) ??
+      EndpointRules.validateAuthToken(draft.authType, draft.authToken) ??
       (draft.contentType.trim().isEmpty ? 'Enter a content type.' : null);
 
   EndpointEditorState copyWith({

@@ -10,7 +10,7 @@ class DriftEndpointRepository implements EndpointRepository {
 
   final AppDatabase _db;
 
-  // Reads
+  // ── Reads ──────────────────────────────────────────────────────────
 
   @override
   Stream<List<EndpointSummary>> watchSummaries(int workspaceId) {
@@ -73,6 +73,8 @@ class DriftEndpointRepository implements EndpointRepository {
       method: row.method,
       path: row.path,
       enabled: row.enabled,
+      authType: row.authType, // auth (1/5): read
+      authToken: row.authToken, // auth
       expectedRequestBody: row.expectedRequestBody ?? '',
       statusCode: row.statusCode,
       delayMs: row.delayMs,
@@ -86,7 +88,7 @@ class DriftEndpointRepository implements EndpointRepository {
     );
   }
 
-  // Validation
+  // ── Validation ─────────────────────────────────────────────────────
 
   Future<bool> _routeExists(
     int workspaceId,
@@ -103,8 +105,8 @@ class DriftEndpointRepository implements EndpointRepository {
     );
   }
 
-  // Throws [EndpointException] on any rule violation; otherwise returns a
-  // cleaned copy (normalized path, trimmed text).
+  /// Throws [EndpointException] on any rule violation; otherwise returns a
+  /// cleaned copy (normalized path, trimmed text).
   Future<Endpoint> _validated(Endpoint e) async {
     final pathError = EndpointRules.validatePath(e.path);
     if (pathError != null) throw EndpointException(pathError);
@@ -119,6 +121,10 @@ class DriftEndpointRepository implements EndpointRepository {
     if (contentType.isEmpty) {
       throw const EndpointException('Enter a content type.');
     }
+
+    // auth (2/5): reject tokens with spaces
+    final tokenError = EndpointRules.validateAuthToken(e.authType, e.authToken);
+    if (tokenError != null) throw EndpointException(tokenError);
 
     final path = EndpointRules.normalizePath(e.path);
     final exists = await _routeExists(
@@ -137,10 +143,11 @@ class DriftEndpointRepository implements EndpointRepository {
       path: path,
       name: e.name.trim(),
       contentType: contentType,
+      authToken: e.authToken.trim(), // auth (3/5): trim
     );
   }
 
-  // Writes
+  // ── Writes ─────────────────────────────────────────────────────────
 
   Future<void> _insertKeyValues(Endpoint e) async {
     final companions = <EndpointKeyValuesCompanion>[];
@@ -219,6 +226,8 @@ class DriftEndpointRepository implements EndpointRepository {
               method: Value(valid.method),
               path: Value(valid.path),
               enabled: Value(valid.enabled),
+              authType: Value(valid.authType), // auth (4/5): write
+              authToken: Value(valid.authToken), // auth
               expectedRequestBody: Value(
                 valid.expectedRequestBody.trim().isEmpty
                     ? null
@@ -279,6 +288,8 @@ class DriftEndpointRepository implements EndpointRepository {
               ),
               description: Value(original.description),
               enabled: Value(original.enabled),
+              authType: Value(original.authType), // auth (5/5): copy
+              authToken: Value(original.authToken), // auth
               expectedRequestBody: Value(
                 original.expectedRequestBody.isEmpty
                     ? null

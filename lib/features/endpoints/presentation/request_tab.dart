@@ -4,6 +4,7 @@ import 'package:hopwire/app/theme/app_tokens.dart';
 import 'package:hopwire/app/theme/app_typography.dart';
 import 'package:hopwire/app/theme/hopwire_theme_extension.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint.dart';
+import 'package:hopwire/features/endpoints/presentation/auth_section.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/key_value_items_editor.dart';
 import 'package:hopwire/shared/widgets/app_badge.dart';
@@ -81,6 +82,8 @@ class _RequestTabState extends ConsumerState<RequestTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          AuthSection(editor: widget.editor),
+          const SizedBox(height: AppSpacing.s24),
           KeyValueItemsEditor(
             title: 'Query Parameters',
             addLabel: 'Add Parameter',
@@ -125,7 +128,9 @@ class _RequestTabState extends ConsumerState<RequestTab> {
             Text('Request Body Expectations', style: tt.titleSmall),
             const SizedBox(width: AppSpacing.s8),
             AppBadge(
-              _jsonMode ? 'application/json' : 'None (${_draft.method.label})',
+              _jsonMode
+                  ? 'application/json'
+                  : 'None (${_draft.method.label})',
             ),
             const Spacer(),
             DropdownMenu<bool>(

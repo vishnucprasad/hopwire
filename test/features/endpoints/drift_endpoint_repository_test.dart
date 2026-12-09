@@ -200,6 +200,57 @@ void main() {
     });
   });
 
+  group('authentication', () {
+    test('defaults to None with an empty token', () async {
+      final e = await create();
+      expect(e.authType, AuthType.none);
+      expect(e.authToken, '');
+    });
+
+    test('saves bearer auth and trims the token', () async {
+      final e = await create();
+      final saved = await repo.save(
+        e.copyWith(authType: AuthType.bearer, authToken: '  secret-token  '),
+      );
+
+      expect(saved.authType, AuthType.bearer);
+      expect(saved.authToken, 'secret-token');
+
+      final stored = (await repo.getById(e.id))!;
+      expect(stored.authType, AuthType.bearer);
+      expect(stored.authToken, 'secret-token');
+    });
+
+    test('rejects a token containing spaces', () async {
+      final e = await create();
+      expect(
+        () => repo.save(
+          e.copyWith(authType: AuthType.bearer, authToken: 'two words'),
+        ),
+        endpointError('spaces'),
+      );
+    });
+
+    test('ignores the token text when authentication is None', () async {
+      final e = await create();
+      await repo.save(
+        e.copyWith(authType: AuthType.none, authToken: 'two words'),
+      ); // must not throw
+    });
+
+    test('duplicate keeps the authentication settings', () async {
+      final e = await create();
+      await repo.save(
+        e.copyWith(authType: AuthType.bearer, authToken: 'abc'),
+      );
+
+      final copy = await repo.duplicate(e.id);
+
+      expect(copy.authType, AuthType.bearer);
+      expect(copy.authToken, 'abc');
+    });
+  });
+
   test('setEnabled toggles the endpoint', () async {
     final e = await create();
     await repo.setEnabled(e.id, false);

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hopwire/core/database/enums.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint_rules.dart';
 
 void main() {
@@ -62,6 +63,38 @@ void main() {
       expect(EndpointRules.validateDelay(60000), isNull);
       expect(EndpointRules.validateDelay(-1), isNotNull);
       expect(EndpointRules.validateDelay(60001), isNotNull);
+    });
+  });
+
+  group('validateAuthToken', () {
+    test('is always valid when authentication is None', () {
+      expect(EndpointRules.validateAuthToken(AuthType.none, 'has spaces'), isNull);
+    });
+
+    test('accepts an empty token (any bearer token allowed)', () {
+      expect(EndpointRules.validateAuthToken(AuthType.bearer, ''), isNull);
+      expect(EndpointRules.validateAuthToken(AuthType.bearer, '   '), isNull);
+    });
+
+    test('accepts a typical JWT-like token', () {
+      expect(
+        EndpointRules.validateAuthToken(AuthType.bearer, 'eyJhbGci.eyJzdWIi.sig-_'),
+        isNull,
+      );
+    });
+
+    test('rejects whitespace inside the token', () {
+      expect(
+        EndpointRules.validateAuthToken(AuthType.bearer, 'abc def'),
+        contains('spaces'),
+      );
+    });
+
+    test('rejects very long tokens', () {
+      expect(
+        EndpointRules.validateAuthToken(AuthType.bearer, 'a' * 4097),
+        isNotNull,
+      );
     });
   });
 }
