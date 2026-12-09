@@ -24,24 +24,39 @@ class MethodText extends StatelessWidget {
   }
 }
 
-/// Method with a tinted background, for places that need more emphasis
-/// than plain text (e.g. the endpoint editor header).
+/// Method in a small badge.
+///
+/// Default: tinted background (emphasis, e.g. the editor header).
+/// [bordered]: elevated fill + 1px border with colored text, as in the
+/// endpoint list. Give [width] (56 fits DELETE) to center-align a column
+/// of badges.
 class MethodBadge extends StatelessWidget {
-  const MethodBadge(this.method, {super.key});
+  const MethodBadge(
+    this.method, {
+    super.key,
+    this.bordered = false,
+    this.width,
+  });
 
   final String method;
+  final bool bordered;
+  final double? width;
 
   @override
   Widget build(BuildContext context) {
     final h = context.hopwire;
     return Container(
+      width: width,
+      alignment: width == null ? null : Alignment.center,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: h.methodBackground(method),
+        color: bordered ? h.elevated : h.methodBackground(method),
         borderRadius: AppRadius.rSm,
+        border: bordered ? Border.all(color: h.border) : null,
       ),
       child: Text(
         method.toUpperCase(),
+        textAlign: TextAlign.center,
         style: AppTypography.monoXs.copyWith(color: h.methodColor(method)),
       ),
     );

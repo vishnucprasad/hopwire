@@ -4,6 +4,7 @@ import 'package:hopwire/app/router/app_destination.dart';
 import 'package:hopwire/core/widgets/app_shell.dart';
 import 'package:hopwire/core/widgets/placeholder_screen.dart';
 import 'package:hopwire/features/dev/component_gallery_screen.dart';
+import 'package:hopwire/features/endpoints/presentation/endpoints_screen.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'app_router.g.dart';
@@ -32,8 +33,11 @@ GoRouter appRouter(Ref ref) {
               // Desktop navigation: no slide transitions between sections.
               pageBuilder: (context, state) => NoTransitionPage(
                 key: state.pageKey,
-                // Replace with the real screen as each feature lands.
-                child: PlaceholderScreen(destination: d),
+                // Swap placeholders for real screens as each feature lands.
+                child: switch (d) {
+                  AppDestination.endpoints => const EndpointsScreen(),
+                  _ => PlaceholderScreen(destination: d),
+                },
               ),
             ),
         ],

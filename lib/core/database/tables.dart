@@ -38,6 +38,12 @@ class Endpoints extends Table {
   // Request expectations (query params / headers live in EndpointKeyValues).
   TextColumn get expectedRequestBody => text().nullable()();
 
+  // Authentication a request must carry. For bearer auth, an empty token
+  // means "any non-empty bearer token is accepted".
+  TextColumn get authType =>
+      textEnum<AuthType>().withDefault(const Constant('none'))();
+  TextColumn get authToken => text().withDefault(const Constant(''))();
+
   // Default response.
   IntColumn get statusCode => integer().withDefault(const Constant(200))();
   IntColumn get delayMs => integer().withDefault(const Constant(0))();

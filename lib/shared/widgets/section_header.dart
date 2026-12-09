@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:hopwire/app/theme/app_tokens.dart';
-import 'package:hopwire/app/theme/hopwire_theme_extension.dart';
 import 'package:hopwire/shared/widgets/app_badge.dart';
 
-/// Small muted section title with an optional count badge and a primary
-/// text action on the right ("+ Add Header").
+/// Section title with an optional count badge and a compact secondary
+/// action button on the right ("+ Add Parameter").
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
     super.key,
@@ -21,29 +20,26 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final h = context.hopwire;
-    final label = Theme.of(context).textTheme.labelSmall;
+    final tt = Theme.of(context).textTheme;
 
     return Row(
       children: [
-        Text(title, style: label?.copyWith(color: h.onSurfaceMuted)),
+        Text(title, style: tt.titleSmall),
         if (count != null) ...[
           const SizedBox(width: AppSpacing.s8),
           AppBadge('$count'),
         ],
         const Spacer(),
         if (actionLabel != null)
-          TextButton(
+          OutlinedButton.icon(
             onPressed: onAction,
-            style: TextButton.styleFrom(
-              minimumSize: Size.zero,
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.s4,
-                vertical: 2,
-              ),
-              textStyle: label,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, 24),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s8),
+              textStyle: tt.labelSmall,
             ),
-            child: Text('+ $actionLabel'),
+            icon: const Icon(Icons.add, size: 14),
+            label: Text(actionLabel!),
           ),
       ],
     );

@@ -5,14 +5,21 @@ import 'app_component_themes.dart';
 import 'app_typography.dart';
 import 'hopwire_theme_extension.dart';
 
+/// Entry point for Hopwire's themes.
+///
+/// ```dart
+/// MaterialApp.router(
+///   theme: AppTheme.light,
+///   darkTheme: AppTheme.dark,
+///   themeMode: ThemeMode.dark, // dark-first; driven by settings later
+/// );
+/// ```
 abstract final class AppTheme {
   static final ThemeData dark = _build(_darkScheme, HopwireThemeExtension.dark);
-  static final ThemeData light = _build(
-    _lightScheme,
-    HopwireThemeExtension.light,
-  );
+  static final ThemeData light =
+      _build(_lightScheme, HopwireThemeExtension.light);
 
-  // Color schemes
+  // ── Color schemes ──────────────────────────────────────────────────
 
   static const _darkScheme = ColorScheme(
     brightness: Brightness.dark,
@@ -78,7 +85,7 @@ abstract final class AppTheme {
     scrim: Colors.black,
   );
 
-  // Assembly
+  // ── Assembly ───────────────────────────────────────────────────────
 
   static ThemeData _build(ColorScheme cs, HopwireThemeExtension h) {
     return ThemeData(
@@ -115,6 +122,7 @@ abstract final class AppTheme {
       popupMenuTheme: AppComponentThemes.popupMenu(cs, h),
       menuTheme: AppComponentThemes.menu(h),
       menuButtonTheme: AppComponentThemes.menuButton(cs),
+      dropdownMenuTheme: AppComponentThemes.dropdownMenu(cs, h),
       tooltipTheme: AppComponentThemes.tooltip(cs, h),
       snackBarTheme: AppComponentThemes.snackBar(cs, h),
       dataTableTheme: AppComponentThemes.dataTable(cs, h),

@@ -343,6 +343,25 @@ abstract final class AppComponentThemes {
     );
   }
 
+  static DropdownMenuThemeData dropdownMenu(
+      ColorScheme cs, HopwireThemeExtension h) {
+    return DropdownMenuThemeData(
+      textStyle: AppTypography.bodyMd.copyWith(color: cs.onSurface),
+      menuStyle: MenuStyle(
+        backgroundColor: WidgetStatePropertyAll(h.elevated),
+        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+        elevation: const WidgetStatePropertyAll(4),
+        shadowColor:
+            WidgetStatePropertyAll(Colors.black.withValues(alpha: 0.35)),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(AppSpacing.s4)),
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
+          borderRadius: AppRadius.rMd,
+          side: BorderSide(color: h.borderStrong),
+        )),
+      ),
+    );
+  }
+
   static TooltipThemeData tooltip(ColorScheme cs, HopwireThemeExtension h) {
     return TooltipThemeData(
       waitDuration: const Duration(milliseconds: 400),
