@@ -5,6 +5,7 @@ import 'package:hopwire/core/database/app_database.dart';
 import 'package:hopwire/core/database/database_provider.dart';
 import 'package:hopwire/core/database/enums.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint.dart';
+import 'package:hopwire/features/endpoints/presentation/dirty_endpoints_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_providers.dart';
 
@@ -139,5 +140,60 @@ void main() {
     expect(state().isDirty, isFalse);
     expect((await container.read(endpointRepositoryProvider).getById(ep.id))!.enabled,
         isFalse);
+  });
+
+  group('dirty tracking', () {
+    Set<int> dirtyIds() => container.read(dirtyEndpointsProvider);
+
+    test('an edit marks the endpoint dirty, a revert clears it', () async {
+      final ep = await createEndpoint();
+      final (editor, _) = await open(ep.id);
+      expect(dirtyIds(), isEmpty);
+
+      editor.edit((d) => d.copyWith(statusCode: 404));
+      expect(dirtyIds(), {ep.id});
+
+      editor.edit((d) => d.copyWith(statusCode: 200));
+      expect(dirtyIds(), isEmpty);
+    });
+
+    test('discard clears the flag', () async {
+      final ep = await createEndpoint();
+      final (editor, _) = await open(ep.id);
+
+      editor.edit((d) => d.copyWith(name: 'x'));
+      editor.discard();
+
+      expect(dirtyIds(), isEmpty);
+    });
+
+    test('a successful save clears the flag, a rejected one keeps it',
+        () async {
+      await createEndpoint('/taken');
+      final ep = await createEndpoint('/mine');
+      final (editor, _) = await open(ep.id);
+
+      editor.edit((d) => d.copyWith(path: '/taken'));
+      await editor.save();
+      expect(dirtyIds(), {ep.id}); // rejected: still dirty
+
+      editor.edit((d) => d.copyWith(path: '/free'));
+      await editor.save();
+      expect(dirtyIds(), isEmpty);
+    });
+
+    test('tracks several endpoints independently', () async {
+      final a = await createEndpoint('/a');
+      final b = await createEndpoint('/b');
+      final (editorA, _) = await open(a.id);
+      final (editorB, _) = await open(b.id);
+
+      editorA.edit((d) => d.copyWith(name: 'A'));
+      editorB.edit((d) => d.copyWith(name: 'B'));
+      expect(dirtyIds(), {a.id, b.id});
+
+      editorA.discard();
+      expect(dirtyIds(), {b.id});
+    });
   });
 }

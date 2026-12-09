@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint.dart';
+import 'package:hopwire/features/endpoints/presentation/dirty_endpoints_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_dialogs.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_list_providers.dart';
@@ -78,5 +79,6 @@ abstract final class EndpointActions {
     // If this was the selected endpoint, the selection falls back to the
     // first remaining one (see resolveSelectedId).
     await ref.read(endpointRepositoryProvider).delete(endpoint.id);
+    ref.read(dirtyEndpointsProvider.notifier).mark(endpoint.id, dirty: false);
   }
 }

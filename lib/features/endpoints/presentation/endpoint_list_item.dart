@@ -16,6 +16,7 @@ class EndpointListItem extends StatefulWidget {
     required this.onDuplicate,
     required this.onToggleEnabled,
     required this.onDelete,
+    this.dirty = false,
   });
 
   final EndpointSummary endpoint;
@@ -24,6 +25,9 @@ class EndpointListItem extends StatefulWidget {
   final VoidCallback onDuplicate;
   final VoidCallback onToggleEnabled;
   final VoidCallback onDelete;
+
+  /// The endpoint has unsaved edits in its editor.
+  final bool dirty;
 
   @override
   State<EndpointListItem> createState() => _EndpointListItemState();
@@ -117,6 +121,20 @@ class _EndpointListItemState extends State<EndpointListItem> {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.s8),
+                      if (widget.dirty) ...[
+                        Tooltip(
+                          message: 'Unsaved changes',
+                          child: Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: h.warning,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.s8),
+                      ],
                       SizedBox(
                         width: 20,
                         height: 20,

@@ -4,6 +4,7 @@ import 'package:hopwire/app/theme/app_tokens.dart';
 import 'package:hopwire/app/theme/hopwire_theme_extension.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint_list_logic.dart';
+import 'package:hopwire/features/endpoints/presentation/dirty_endpoints_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_actions.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_list_item.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_list_providers.dart';
@@ -164,6 +165,8 @@ class _EndpointListPaneState extends ConsumerState<EndpointListPane> {
       return _message(context, 'No endpoints match “${query.trim()}”.');
     }
 
+    final dirtyIds = ref.watch(dirtyEndpointsProvider);
+
     return ListView.builder(
       itemCount: visible.length,
       itemBuilder: (context, i) {
@@ -172,6 +175,7 @@ class _EndpointListPaneState extends ConsumerState<EndpointListPane> {
           key: ValueKey(ep.id),
           endpoint: ep,
           selected: ep.id == selectedId,
+          dirty: dirtyIds.contains(ep.id),
           onTap: () => ref.read(selectedEndpointProvider.notifier).select(ep.id),
           onDuplicate: () => EndpointActions.duplicate(context, ref, ep),
           onToggleEnabled: () => EndpointActions.toggleEnabled(ref, ep),

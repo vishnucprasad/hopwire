@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint_rules.dart';
+import 'package:hopwire/features/endpoints/presentation/dirty_endpoints_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -73,18 +74,26 @@ class EndpointEditor extends _$EndpointEditor {
         _ => null,
       };
 
+  /// Publishes [next] and keeps the app-wide dirty set in sync.
+  void _set(EndpointEditorState next) {
+    state = AsyncData(next);
+    ref
+        .read(dirtyEndpointsProvider.notifier)
+        .mark(endpointId, dirty: next.isDirty);
+  }
+
   /// Applies [change] to the draft: `edit((d) => d.copyWith(path: '/x'))`.
   void edit(Endpoint Function(Endpoint draft) change) {
     final s = _current;
     if (s == null) return;
-    state = AsyncData(s.copyWith(draft: change(s.draft), clearError: true));
+    _set(s.copyWith(draft: change(s.draft), clearError: true));
   }
 
   /// Throws away unsaved edits.
   void discard() {
     final s = _current;
     if (s == null) return;
-    state = AsyncData(EndpointEditorState.fresh(s.saved));
+    _set(EndpointEditorState.fresh(s.saved));
   }
 
   /// Saves the draft. On a rule violation the draft is kept and
@@ -93,14 +102,14 @@ class EndpointEditor extends _$EndpointEditor {
     final s = _current;
     if (s == null || s.saving || !s.isDirty) return;
 
-    state = AsyncData(s.copyWith(saving: true, clearError: true));
+    _set(s.copyWith(saving: true, clearError: true));
     try {
       final saved = await ref.read(endpointRepositoryProvider).save(s.draft);
       // `saved` has the normalized path and trimmed name.
-      state = AsyncData(EndpointEditorState.fresh(saved));
+      _set(EndpointEditorState.fresh(saved));
     } on EndpointException catch (e) {
       final latest = _current ?? s;
-      state = AsyncData(latest.copyWith(saving: false, error: e.message));
+      _set(latest.copyWith(saving: false, error: e.message));
     }
   }
 
@@ -111,7 +120,7 @@ class EndpointEditor extends _$EndpointEditor {
     await ref.read(endpointRepositoryProvider).setEnabled(endpointId, enabled);
     final s = _current;
     if (s == null) return;
-    state = AsyncData(
+    _set(
       s.copyWith(
         saved: s.saved.copyWith(enabled: enabled),
         draft: s.draft.copyWith(enabled: enabled),
