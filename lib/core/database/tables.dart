@@ -82,8 +82,11 @@ class Scenarios extends Table {
       integer().references(Endpoints, #id, onDelete: KeyAction.cascade)();
 
   TextColumn get name => text().withLength(min: 1, max: 80)();
+  TextColumn get description => text().withDefault(const Constant(''))();
   IntColumn get statusCode => integer().withDefault(const Constant(200))();
   IntColumn get delayMs => integer().withDefault(const Constant(0))();
+  TextColumn get contentType =>
+      text().withDefault(const Constant('application/json'))();
   TextColumn get responseBody => text().withDefault(const Constant('{}'))();
 
   /// At most one scenario per endpoint is active (enforced in the
@@ -93,6 +96,19 @@ class Scenarios extends Table {
 
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Response headers of a scenario.
+@DataClassName('ScenarioHeaderRow')
+class ScenarioHeaders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get scenarioId =>
+      integer().references(Scenarios, #id, onDelete: KeyAction.cascade)();
+
+  TextColumn get name => text()();
+  TextColumn get value => text().withDefault(const Constant(''))();
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
 @DataClassName('RequestHistoryRow')

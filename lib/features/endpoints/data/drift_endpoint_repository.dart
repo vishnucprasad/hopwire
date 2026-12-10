@@ -21,37 +21,35 @@ class DriftEndpointRepository implements EndpointRepository {
         (e) => OrderingTerm.asc(e.method),
       ]);
     return query.watch().map(
-      (rows) => rows
-          .map(
-            (r) => EndpointSummary(
-              id: r.id,
-              workspaceId: r.workspaceId,
-              name: r.name,
-              method: r.method,
-              path: r.path,
-              enabled: r.enabled,
-              statusCode: r.statusCode,
-            ),
-          )
-          .toList(),
-    );
+          (rows) => rows
+              .map(
+                (r) => EndpointSummary(
+                  id: r.id,
+                  workspaceId: r.workspaceId,
+                  name: r.name,
+                  method: r.method,
+                  path: r.path,
+                  enabled: r.enabled,
+                  statusCode: r.statusCode,
+                ),
+              )
+              .toList(),
+        );
   }
 
   @override
   Future<Endpoint?> getById(int id) async {
-    final row = await (_db.select(
-      _db.endpoints,
-    )..where((e) => e.id.equals(id))).getSingleOrNull();
+    final row = await (_db.select(_db.endpoints)..where((e) => e.id.equals(id)))
+        .getSingleOrNull();
     if (row == null) return null;
 
-    final kvs =
-        await (_db.select(_db.endpointKeyValues)
-              ..where((k) => k.endpointId.equals(id))
-              ..orderBy([
-                (k) => OrderingTerm.asc(k.sortOrder),
-                (k) => OrderingTerm.asc(k.id),
-              ]))
-            .get();
+    final kvs = await (_db.select(_db.endpointKeyValues)
+          ..where((k) => k.endpointId.equals(id))
+          ..orderBy([
+            (k) => OrderingTerm.asc(k.sortOrder),
+            (k) => OrderingTerm.asc(k.id),
+          ]))
+        .get();
 
     List<KeyValueItem> of(KeyValueKind kind) => kvs
         .where((k) => k.kind == kind)
@@ -73,8 +71,8 @@ class DriftEndpointRepository implements EndpointRepository {
       method: row.method,
       path: row.path,
       enabled: row.enabled,
-      authType: row.authType, // auth (1/5): read
-      authToken: row.authToken, // auth
+      authType: row.authType,
+      authToken: row.authToken,
       expectedRequestBody: row.expectedRequestBody ?? '',
       statusCode: row.statusCode,
       delayMs: row.delayMs,
@@ -97,9 +95,9 @@ class DriftEndpointRepository implements EndpointRepository {
     int? excludeId,
   }) async {
     // The table is small and scoped to one workspace, so filter in Dart.
-    final rows = await (_db.select(
-      _db.endpoints,
-    )..where((e) => e.workspaceId.equals(workspaceId))).get();
+    final rows = await (_db.select(_db.endpoints)
+          ..where((e) => e.workspaceId.equals(workspaceId)))
+        .get();
     return rows.any(
       (r) => r.id != excludeId && r.method == method && r.path == path,
     );
@@ -122,7 +120,6 @@ class DriftEndpointRepository implements EndpointRepository {
       throw const EndpointException('Enter a content type.');
     }
 
-    // auth (2/5): reject tokens with spaces
     final tokenError = EndpointRules.validateAuthToken(e.authType, e.authToken);
     if (tokenError != null) throw EndpointException(tokenError);
 
@@ -143,7 +140,7 @@ class DriftEndpointRepository implements EndpointRepository {
       path: path,
       name: e.name.trim(),
       contentType: contentType,
-      authToken: e.authToken.trim(), // auth (3/5): trim
+      authToken: e.authToken.trim(),
     );
   }
 
@@ -198,9 +195,7 @@ class DriftEndpointRepository implements EndpointRepository {
       ),
     );
 
-    final id = await _db
-        .into(_db.endpoints)
-        .insert(
+    final id = await _db.into(_db.endpoints).insert(
           EndpointsCompanion.insert(
             workspaceId: workspaceId,
             method: method,
@@ -216,37 +211,36 @@ class DriftEndpointRepository implements EndpointRepository {
     return _db.transaction(() async {
       final valid = await _validated(endpoint);
 
-      final updated =
-          await (_db.update(
-            _db.endpoints,
-          )..where((e) => e.id.equals(valid.id))).write(
-            EndpointsCompanion(
-              name: Value(valid.name),
-              description: Value(valid.description),
-              method: Value(valid.method),
-              path: Value(valid.path),
-              enabled: Value(valid.enabled),
-              authType: Value(valid.authType), // auth (4/5): write
-              authToken: Value(valid.authToken), // auth
-              expectedRequestBody: Value(
-                valid.expectedRequestBody.trim().isEmpty
-                    ? null
-                    : valid.expectedRequestBody,
-              ),
-              statusCode: Value(valid.statusCode),
-              delayMs: Value(valid.delayMs),
-              contentType: Value(valid.contentType),
-              responseBody: Value(valid.responseBody),
-              updatedAt: Value(DateTime.now()),
-            ),
-          );
+      final updated = await (_db.update(_db.endpoints)
+            ..where((e) => e.id.equals(valid.id)))
+          .write(
+        EndpointsCompanion(
+          name: Value(valid.name),
+          description: Value(valid.description),
+          method: Value(valid.method),
+          path: Value(valid.path),
+          enabled: Value(valid.enabled),
+          authType: Value(valid.authType),
+          authToken: Value(valid.authToken),
+          expectedRequestBody: Value(
+            valid.expectedRequestBody.trim().isEmpty
+                ? null
+                : valid.expectedRequestBody,
+          ),
+          statusCode: Value(valid.statusCode),
+          delayMs: Value(valid.delayMs),
+          contentType: Value(valid.contentType),
+          responseBody: Value(valid.responseBody),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
       if (updated == 0) {
         throw const EndpointException('This endpoint no longer exists.');
       }
 
-      await (_db.delete(
-        _db.endpointKeyValues,
-      )..where((k) => k.endpointId.equals(valid.id))).go();
+      await (_db.delete(_db.endpointKeyValues)
+            ..where((k) => k.endpointId.equals(valid.id)))
+          .go();
       await _insertKeyValues(valid);
 
       return (await getById(valid.id))!;
@@ -262,13 +256,12 @@ class DriftEndpointRepository implements EndpointRepository {
       }
 
       // Find a free path: /x-copy, /x-copy-2, ...
-      final taken =
-          (await (_db.select(_db.endpoints)
-                    ..where((e) => e.workspaceId.equals(original.workspaceId)))
-                  .get())
-              .where((r) => r.method == original.method)
-              .map((r) => r.path)
-              .toSet();
+      final taken = (await (_db.select(_db.endpoints)
+                ..where((e) => e.workspaceId.equals(original.workspaceId)))
+              .get())
+          .where((r) => r.method == original.method)
+          .map((r) => r.path)
+          .toSet();
       var path = '${original.path}-copy';
       var n = 2;
       while (taken.contains(path)) {
@@ -276,20 +269,16 @@ class DriftEndpointRepository implements EndpointRepository {
         n++;
       }
 
-      final newId = await _db
-          .into(_db.endpoints)
-          .insert(
+      final newId = await _db.into(_db.endpoints).insert(
             EndpointsCompanion.insert(
               workspaceId: original.workspaceId,
               method: original.method,
               path: path,
-              name: Value(
-                original.name.isEmpty ? '' : '${original.name} (copy)',
-              ),
+              name: Value(original.name.isEmpty ? '' : '${original.name} (copy)'),
               description: Value(original.description),
               enabled: Value(original.enabled),
-              authType: Value(original.authType), // auth (5/5): copy
-              authToken: Value(original.authToken), // auth
+              authType: Value(original.authType),
+              authToken: Value(original.authToken),
               expectedRequestBody: Value(
                 original.expectedRequestBody.isEmpty
                     ? null
@@ -310,8 +299,52 @@ class DriftEndpointRepository implements EndpointRepository {
           responseHeaders: original.responseHeaders,
         ),
       );
+      await _copyScenarios(from: id, to: newId);
       return (await getById(newId))!;
     });
+  }
+
+  /// Copies every scenario (and its headers) of one endpoint to another,
+  /// keeping order and which one is active.
+  Future<void> _copyScenarios({required int from, required int to}) async {
+    final scenarios = await (_db.select(_db.scenarios)
+          ..where((s) => s.endpointId.equals(from))
+          ..orderBy([
+            (s) => OrderingTerm.asc(s.sortOrder),
+            (s) => OrderingTerm.asc(s.id),
+          ]))
+        .get();
+
+    for (final sc in scenarios) {
+      final newId = await _db.into(_db.scenarios).insert(
+            ScenariosCompanion.insert(
+              endpointId: to,
+              name: sc.name,
+              description: Value(sc.description),
+              statusCode: Value(sc.statusCode),
+              delayMs: Value(sc.delayMs),
+              contentType: Value(sc.contentType),
+              responseBody: Value(sc.responseBody),
+              isActive: Value(sc.isActive),
+              sortOrder: Value(sc.sortOrder),
+            ),
+          );
+      final headers = await (_db.select(_db.scenarioHeaders)
+            ..where((h) => h.scenarioId.equals(sc.id)))
+          .get();
+      await _db.batch(
+        (b) => b.insertAll(_db.scenarioHeaders, [
+          for (final h in headers)
+            ScenarioHeadersCompanion.insert(
+              scenarioId: newId,
+              name: h.name,
+              value: Value(h.value),
+              enabled: Value(h.enabled),
+              sortOrder: Value(h.sortOrder),
+            ),
+        ]),
+      );
+    }
   }
 
   @override

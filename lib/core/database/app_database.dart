@@ -14,6 +14,7 @@ part 'app_database.g.dart';
     Endpoints,
     EndpointKeyValues,
     Scenarios,
+    ScenarioHeaders,
     RequestHistoryEntries,
     AppSettings,
   ],
@@ -41,7 +42,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Bump when the schema changes and add a step to [onUpgrade].
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -57,6 +58,12 @@ class AppDatabase extends _$AppDatabase {
             // v2: per-endpoint bearer-token authentication.
             await m.addColumn(endpoints, endpoints.authType);
             await m.addColumn(endpoints, endpoints.authToken);
+          }
+          if (from < 3) {
+            // v3: scenarios get a description, a content type and headers.
+            await m.addColumn(scenarios, scenarios.description);
+            await m.addColumn(scenarios, scenarios.contentType);
+            await m.createTable(scenarioHeaders);
           }
         },
         beforeOpen: (details) async {
