@@ -7,6 +7,8 @@ import 'package:hopwire/core/database/enums.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint.dart';
 import 'package:hopwire/features/endpoints/domain/endpoint_rules.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_provider.dart';
+import 'package:hopwire/features/scenarios/domain/scenario_list_logic.dart';
+import 'package:hopwire/features/scenarios/presentation/scenario_providers.dart';
 import 'package:hopwire/features/server/presentation/server_runtime_provider.dart';
 import 'package:hopwire/shared/widgets/app_badge.dart';
 import 'package:hopwire/shared/widgets/bare_input_decoration.dart';
@@ -68,6 +70,17 @@ class _EndpointEditorHeaderState extends ConsumerState<EndpointEditorHeader> {
         state.isDirty && !state.saving && state.validationError == null;
     final errorText = pathError ?? state.error;
 
+    // The badge names what the server will answer with: the active
+    // scenario, or the default response when none is active.
+    final active =
+        switch (ref.watch(scenarioSummariesProvider(draft.id))) {
+      AsyncData(:final value) => activeScenarioOf(value),
+      _ => null,
+    };
+    final badgeText = active != null
+        ? 'Active: ${active.name} (${active.statusCode})'
+        : 'Active: Default (${draft.statusCode})';
+
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.s24,
@@ -105,9 +118,8 @@ class _EndpointEditorHeaderState extends ConsumerState<EndpointEditorHeader> {
                     ),
                     const SizedBox(width: AppSpacing.s12),
                     // Phase 4: shows the active scenario instead.
-                    AppBadge(
-                      'Active: Default (${draft.statusCode})',
-                      color: h.live,
+                    Flexible(
+                      child: AppBadge(badgeText, color: h.live),
                     ),
                   ],
                 ),

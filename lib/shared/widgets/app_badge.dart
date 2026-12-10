@@ -28,6 +28,8 @@ class AppBadge extends StatelessWidget {
       ),
       child: Text(
         text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: AppTypography.monoXs.copyWith(color: color ?? h.onSurfaceMuted),
       ),
     );
