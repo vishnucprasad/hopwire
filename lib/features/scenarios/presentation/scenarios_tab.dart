@@ -5,6 +5,7 @@ import 'package:hopwire/app/theme/hopwire_theme_extension.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_provider.dart';
 import 'package:hopwire/features/scenarios/domain/scenario.dart';
 import 'package:hopwire/features/scenarios/domain/scenario_rules.dart';
+import 'package:hopwire/features/scenarios/presentation/dirty_scenarios_provider.dart';
 import 'package:hopwire/features/scenarios/presentation/scenario_actions.dart';
 import 'package:hopwire/features/scenarios/presentation/scenario_detail_pane.dart';
 import 'package:hopwire/features/scenarios/presentation/scenario_list_item.dart';
@@ -112,6 +113,7 @@ class ScenariosTab extends ConsumerWidget {
   ) {
     final h = context.hopwire;
     final selectedId = ref.watch(effectiveSelectedScenarioIdProvider(_endpointId));
+    final dirtyIds = ref.watch(dirtyScenariosProvider);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,6 +151,7 @@ class ScenariosTab extends ConsumerWidget {
                       key: ValueKey(sc.id),
                       scenario: sc,
                       selected: sc.id == selectedId,
+                      dirty: dirtyIds.contains(sc.id),
                       onTap: () => ref
                           .read(selectedScenarioProvider(_endpointId).notifier)
                           .select(sc.id),

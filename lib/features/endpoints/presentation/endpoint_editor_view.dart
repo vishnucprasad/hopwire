@@ -3,62 +3,66 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_header.dart';
 import 'package:hopwire/features/endpoints/presentation/endpoint_editor_provider.dart';
+import 'package:hopwire/features/endpoints/presentation/endpoint_tab_provider.dart';
 import 'package:hopwire/features/endpoints/presentation/request_tab.dart';
 import 'package:hopwire/features/endpoints/presentation/response_tab.dart';
+import 'package:hopwire/features/scenarios/presentation/dirty_scenarios_provider.dart';
 import 'package:hopwire/features/scenarios/presentation/scenario_providers.dart';
 import 'package:hopwire/features/scenarios/presentation/scenarios_tab.dart';
 import 'package:hopwire/shared/widgets/app_tab_bar.dart';
 
 /// The editor for one endpoint: header, Response / Request / Scenarios tabs
 /// and the active tab's body. Ctrl+S (⌘S on macOS) saves.
-class EndpointEditorView extends ConsumerStatefulWidget {
+class EndpointEditorView extends ConsumerWidget {
   const EndpointEditorView({super.key, required this.editor});
 
   final EndpointEditorState editor;
 
   @override
-  ConsumerState<EndpointEditorView> createState() => _EndpointEditorViewState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final endpointId = editor.draft.id;
+    final tab = ref.watch(endpointEditorTabProvider);
 
-class _EndpointEditorViewState extends ConsumerState<EndpointEditorView> {
-  int _tab = 0;
-
-  void _save() => ref
-      .read(endpointEditorProvider(widget.editor.draft.id).notifier)
-      .save();
-
-  @override
-  Widget build(BuildContext context) {
-    final scenarioCount =
-        switch (ref.watch(scenarioSummariesProvider(widget.editor.draft.id))) {
-      AsyncData(:final value) => value.length,
+    final scenarios = switch (ref.watch(scenarioSummariesProvider(endpointId))) {
+      AsyncData(:final value) => value,
       _ => null,
     };
+    final dirtyScenarios = ref.watch(dirtyScenariosProvider);
+    final hasUnsavedScenario =
+        scenarios?.any((s) => dirtyScenarios.contains(s.id)) ?? false;
+
     final tabs = [
       'Response',
       'Request',
-      scenarioCount == null ? 'Scenarios' : 'Scenarios ($scenarioCount)',
+      [
+        'Scenarios',
+        if (scenarios != null) '(${scenarios.length})',
+        if (hasUnsavedScenario) '•',
+      ].join(' '),
     ];
+
+    void save() => ref.read(endpointEditorProvider(endpointId).notifier).save();
 
     return CallbackShortcuts(
       bindings: {
-        const SingleActivator(LogicalKeyboardKey.keyS, control: true): _save,
-        const SingleActivator(LogicalKeyboardKey.keyS, meta: true): _save,
+        const SingleActivator(LogicalKeyboardKey.keyS, control: true): save,
+        const SingleActivator(LogicalKeyboardKey.keyS, meta: true): save,
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          EndpointEditorHeader(editor: widget.editor),
+          EndpointEditorHeader(editor: editor),
           AppTabBar(
             tabs: tabs,
-            selectedIndex: _tab,
-            onChanged: (i) => setState(() => _tab = i),
+            selectedIndex: tab,
+            onChanged: (i) =>
+                ref.read(endpointEditorTabProvider.notifier).select(i),
           ),
           Expanded(
-            child: switch (_tab) {
-              0 => ResponseTab(editor: widget.editor),
-              1 => RequestTab(editor: widget.editor),
-              _ => ScenariosTab(editor: widget.editor),
+            child: switch (tab) {
+              kResponseTabIndex => ResponseTab(editor: editor),
+              kRequestTabIndex => RequestTab(editor: editor),
+              _ => ScenariosTab(editor: editor),
             },
           ),
         ],

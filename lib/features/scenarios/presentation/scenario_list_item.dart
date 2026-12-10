@@ -18,6 +18,7 @@ class ScenarioListItem extends StatefulWidget {
     required this.onToggleActive,
     required this.onDuplicate,
     required this.onDelete,
+    this.dirty = false,
   });
 
   final ScenarioSummary scenario;
@@ -26,6 +27,9 @@ class ScenarioListItem extends StatefulWidget {
   final VoidCallback onToggleActive;
   final VoidCallback onDuplicate;
   final VoidCallback onDelete;
+
+  /// The scenario has unsaved edits in its editor.
+  final bool dirty;
 
   @override
   State<ScenarioListItem> createState() => _ScenarioListItemState();
@@ -103,6 +107,20 @@ class _ScenarioListItemState extends State<ScenarioListItem> {
                           style: Theme.of(context).textTheme.labelLarge,
                         ),
                       ),
+                      if (widget.dirty) ...[
+                        const SizedBox(width: AppSpacing.s8),
+                        Tooltip(
+                          message: 'Unsaved changes',
+                          child: Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: h.warning,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      ],
                       if (sc.isActive) ...[
                         const SizedBox(width: AppSpacing.s8),
                         AppBadge('Active', color: h.live),

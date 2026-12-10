@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hopwire/features/scenarios/domain/scenario.dart';
 import 'package:hopwire/features/scenarios/domain/scenario_rules.dart';
+import 'package:hopwire/features/scenarios/presentation/dirty_scenarios_provider.dart';
 import 'package:hopwire/features/scenarios/presentation/scenario_dialogs.dart';
 import 'package:hopwire/features/scenarios/presentation/scenario_list_providers.dart';
 import 'package:hopwire/features/scenarios/presentation/scenario_providers.dart';
@@ -83,5 +84,6 @@ abstract final class ScenarioActions {
     if (!confirmed) return;
     // The selection falls back to the active or first scenario by itself.
     await ref.read(scenarioRepositoryProvider).delete(scenario.id);
+    ref.read(dirtyScenariosProvider.notifier).mark(scenario.id, dirty: false);
   }
 }
