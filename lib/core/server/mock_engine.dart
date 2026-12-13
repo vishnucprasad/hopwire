@@ -13,6 +13,16 @@ enum RequestOutcome {
   methodNotAllowed,
   unauthorized,
   invalidRequest,
+
+  /// A browser's CORS preflight (OPTIONS) that the server answered
+  /// automatically. History can hide these.
+  preflight,
+
+  /// Request body larger than the server accepts → 413.
+  payloadTooLarge,
+
+  /// Something unexpected failed inside the server → 500.
+  internalError,
 }
 
 /// Everything the HTTP layer needs to answer a request.
