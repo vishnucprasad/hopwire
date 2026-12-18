@@ -62,21 +62,19 @@ class MockServer {
     this.engine = const MockEngine(),
     RouteTable? routes,
     this.maxRequestBodyBytes = 10 * 1024 * 1024,
-  }) : _routes = routes ?? RouteTable(const []);
+  }) : routes = routes ?? RouteTable(const []);
 
   final MockEngine engine;
 
   /// Larger request bodies get a 413.
   final int maxRequestBodyBytes;
 
-  RouteTable _routes;
   HttpServer? _server;
   final _log = StreamController<RequestLogEntry>.broadcast();
 
   /// The routes being served. Replace them while running to apply edits
   /// without restarting; requests already in flight keep the old table.
-  RouteTable get routes => _routes;
-  set routes(RouteTable value) => _routes = value;
+  RouteTable routes;
 
   bool get isRunning => _server != null;
 
@@ -111,7 +109,7 @@ class MockServer {
     server.defaultResponseHeaders.clear();
 
     _server = server;
-    server.listen(_handle, onError: (Object _, StackTrace __) {});
+    server.listen(_handle, onError: (Object _, StackTrace _) {});
   }
 
   /// Stops immediately, dropping connections that are still waiting out a
@@ -159,7 +157,7 @@ class MockServer {
       } else if (_isPreflight(serverRequest)) {
         result = _preflight(serverRequest);
       } else {
-        result = engine.handle(serverRequest, _routes);
+        result = engine.handle(serverRequest, routes);
       }
 
       if (result.delay > Duration.zero) {
@@ -229,7 +227,7 @@ class MockServer {
     return r.method == 'OPTIONS' &&
         r.headers.containsKey('origin') &&
         r.headers.containsKey('access-control-request-method') &&
-        _routes.lookup('OPTIONS', r.path) is! RouteFound;
+        routes.lookup('OPTIONS', r.path) is! RouteFound;
   }
 
   EngineResponse _preflight(ServerRequest r) {

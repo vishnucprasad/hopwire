@@ -57,7 +57,7 @@ class ServerStatusPill extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final h = context.hopwire;
-    final status = ref.watch(serverRuntimeProvider);
+    final status = ref.watch(serverRuntimeProvider).status;
     final baseUrl = ref.watch(serverBaseUrlProvider);
 
     final color = switch (status) {
@@ -129,7 +129,7 @@ class ServerToggleButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cs = Theme.of(context).colorScheme;
     final h = context.hopwire;
-    final status = ref.watch(serverRuntimeProvider);
+    final status = ref.watch(serverRuntimeProvider).status;
     final isRunning = status == ServerStatus.running;
     final label = Theme.of(context).textTheme.labelSmall;
 

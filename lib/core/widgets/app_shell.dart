@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hopwire/app/router/app_destination.dart';
 import 'package:hopwire/core/widgets/app_header.dart';
 import 'package:hopwire/core/widgets/app_sidebar.dart';
+import 'package:hopwire/core/widgets/server_error_banner.dart';
 
 /// Sidebar (248px) | Header (48px) over the fluid content workspace.
 class AppShell extends StatelessWidget {
@@ -24,6 +25,7 @@ class AppShell extends StatelessWidget {
             child: Column(
               children: [
                 AppHeader(destination: destination),
+                const ServerErrorBanner(),
                 Expanded(child: child),
               ],
             ),
