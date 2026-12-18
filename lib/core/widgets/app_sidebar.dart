@@ -23,7 +23,7 @@ class AppSidebar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final h = context.hopwire;
-    final serverStatus = ref.watch(serverRuntimeProvider);
+    final serverStatus = ref.watch(serverRuntimeProvider).status;
     final primary = AppDestination.values.where((d) => !d.isPinnedBottom);
 
     return Container(
